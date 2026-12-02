@@ -15,9 +15,4 @@ export const honors = [
     award: 'Finalist (F Award)',
     organization: 'Mathematical Contest in Modeling (MCM/ICM)',
   },
-  {
-    years: '2025',
-    award: 'Third Prize',
-    organization: '19th "Challenge Cup" National Competition',
-  },
 ] as const;
