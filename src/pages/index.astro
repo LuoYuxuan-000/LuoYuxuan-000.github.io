@@ -71,8 +71,8 @@ const canonical = new URL('/', Astro.site);
         </div>
 
         <div class="hero-details">
-          <p class="discipline">{profile.discipline}</p>
-          <p class="appointment">{profile.appointment}</p>
+          <p class="discipline">{profile.appointment}</p>
+          <p class="appointment">{profile.discipline}</p>
           <div class="hero-contact">
             <a class="hero-email" href={`mailto:${profile.email}`}><Icon name="mail" />{profile.email}</a>
             <p class="location"><Icon name="pin" />{profile.location}</p>
@@ -157,7 +157,7 @@ const canonical = new URL('/', Astro.site);
 
     <footer class="page-wrap">
       <p>© {profile.copyrightYear} {profile.name}</p>
-      <p>Wuhan · Beijing</p>
+      <p>{profile.location}</p>
     </footer>
 
     <script>

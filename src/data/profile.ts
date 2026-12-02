@@ -8,7 +8,7 @@ export const profile = {
   chineseName: '罗宇轩',
   discipline: 'Biomedical Engineering · Huazhong University of Science and Technology',
   appointment: 'Incoming Ph.D. Student · AIMS Lab, Tsinghua University (Fall 2027)',
-  location: 'Wuhan, China',
+  location: 'Beijing, China',
   email: 'lyx050112@gmail.com',
   scholar: 'https://scholar.google.com/citations?user=atTs9ScAAAAJ',
   github: 'https://github.com/LuoYuxuan-000',

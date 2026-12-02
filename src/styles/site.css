@@ -98,17 +98,18 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 
 .hero {
   display: grid;
-  grid-template: 'avatar name' auto 'avatar details' auto / 116px minmax(0, 1fr);
-  column-gap: 25px;
+  grid-template: 'avatar name' auto 'avatar details' auto / 138px minmax(0, 1fr);
+  column-gap: 28px;
   position: relative;
   padding-block-start: 72px;
 }
 
 .avatar {
   grid-area: avatar;
+  align-self: center;
   display: block;
-  width: 116px;
-  height: 116px;
+  width: 138px;
+  height: 138px;
   border: 1px solid var(--border);
   border-radius: 14px;
   object-fit: cover;
