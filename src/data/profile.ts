@@ -23,13 +23,6 @@ export const profile = {
       { label: advisor.name, href: advisor.url },
       '.',
     ],
-    [
-      'My research lies at the intersection of ',
-      { emphasis: 'medical AI' }, ', ',
-      { emphasis: 'multimodal vision–language models' }, ', and ',
-      { emphasis: 'reliable clinical decision support' },
-      '. I am particularly interested in aligning foundation models with grounded visual and clinical evidence—improving factual faithfulness, reasoning reliability, and real-world trustworthiness in high-stakes healthcare settings.',
-    ],
   ],
   copyrightYear: 2026,
 } as const;
