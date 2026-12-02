@@ -33,6 +33,31 @@ const monthAndYear = new Intl.DateTimeFormat('en', {
   timeZone: 'UTC',
 });
 const canonical = new URL('/', Astro.site);
+const title = `${profile.name} · Biomedical Engineering`;
+const description = 'Yu-Xuan Luo, Biomedical Engineering undergraduate at HUST and incoming Ph.D. student at Tsinghua University. Research in medical AI and multimodal models.';
+const avatarUrl = new URL(avatar.src, canonical).href;
+const avatarAlt = `${profile.name}’s illustrated avatar`;
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  alternateName: ['Yuxuan Luo', profile.chineseName],
+  url: canonical.href,
+  email: `mailto:${profile.email}`,
+  image: avatarUrl,
+  affiliation: [
+    {
+      '@type': 'CollegeOrUniversity',
+      name: 'Tsinghua University',
+      department: { '@type': 'Organization', name: 'AIMS Lab', url: profile.lab },
+    },
+    {
+      '@type': 'CollegeOrUniversity',
+      name: 'Huazhong University of Science and Technology',
+    },
+  ],
+  sameAs: [profile.scholar, profile.github, profile.orcid],
+};
 ---
 
 <!doctype html>
@@ -40,11 +65,26 @@ const canonical = new URL('/', Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Yu-Xuan Luo, Biomedical Engineering undergraduate at HUST and incoming Ph.D. student at Tsinghua University. Research in medical AI and multimodal models." />
+    <meta name="description" content={description} />
+    <meta name="google-site-verification" content="z3CJEpyXponTloJ8t7B0CidHQCgL9Ty-d7IpB7VtdWk" />
     <meta name="color-scheme" content="light dark" />
-    <title>{profile.name} · Biomedical Engineering</title>
+    <title>{title}</title>
     <link rel="canonical" href={canonical.href} />
     <link rel="icon" type="image/jpeg" href={avatar.src} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={avatarUrl} />
+    <meta property="og:image:width" content={String(avatar.width)} />
+    <meta property="og:image:height" content={String(avatar.height)} />
+    <meta property="og:image:alt" content={avatarAlt} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={avatarUrl} />
+    <meta name="twitter:image:alt" content={avatarAlt} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person).replace(/</g, '\\u003c')} />
     <script is:inline>
       try {
         const savedTheme = localStorage.getItem('homepage-theme');
@@ -65,7 +105,7 @@ const canonical = new URL('/', Astro.site);
 
     <header class="page-wrap">
       <div class="hero">
-        <img class="avatar" src={avatar.src} alt="Yu-Xuan Luo’s illustrated avatar" width={avatar.width} height={avatar.height} fetchpriority="high" />
+        <img class="avatar" src={avatar.src} alt={avatarAlt} width={avatar.width} height={avatar.height} fetchpriority="high" />
         <div class="hero-name">
           <h1>{profile.name} <span class="chinese-name" lang="zh-Hans">{profile.chineseName}</span></h1>
         </div>
