@@ -1,0 +1,120 @@
+---
+import { getImage } from 'astro:assets';
+import type { Publication } from '../data/publications';
+import Icon from './Icon.astro';
+
+interface Props {
+  publication: Publication;
+}
+
+const { publication } = Astro.props;
+const thumbnail = await getImage({ src: publication.image, width: 780, format: 'webp', quality: 90 });
+const titleId = `${publication.id}-title`;
+const dialogId = `${publication.id}-figure`;
+const links = [
+  { label: 'Paper', href: publication.paper },
+  { label: 'arXiv', href: publication.arxiv },
+  { label: 'Code', href: publication.code },
+];
+---
+
+<article class="publication" aria-labelledby={titleId}>
+  <button
+    type="button"
+    class="publication-figure"
+    data-open-figure={dialogId}
+    aria-label="Enlarge DPO-Clin framework figure"
+    aria-haspopup="dialog"
+    aria-controls={dialogId}
+  >
+    <img
+      src={thumbnail.src}
+      {...thumbnail.attributes}
+      alt={publication.imageAlt}
+      decoding="async"
+    />
+    <span class="figure-zoom"><Icon name="zoom" /></span>
+  </button>
+
+  <div class="publication-text">
+    <span class="venue">{publication.venue}</span>
+    <h3 id={titleId}><a href={publication.paper}>{publication.title}</a></h3>
+    <p class="authors">
+      {publication.authors.map((author, index) => (
+        <Fragment>
+          {author.self
+            ? <strong class="author-self">{author.name}{author.equal && '*'}</strong>
+            : <span>{author.name}{author.equal && '*'}</span>}
+          {index < publication.authors.length - 1 && ', '}
+        </Fragment>
+      ))}
+    </p>
+    <p class="publication-description">{publication.description}</p>
+
+    <div class="publication-actions">
+      {links.map(({ label, href }) => <a class="action" href={href}>{label}</a>)}
+      <details class="citation">
+        <summary class="action">BibTeX <Icon name="chevron" /></summary>
+        <div class="citation-panel">
+          <div class="citation-tools">
+            <button type="button" class="action" data-copy-citation><Icon name="copy" /> Copy BibTeX</button>
+            <span class="copy-status" role="status" aria-live="polite"></span>
+          </div>
+          <pre><code>{publication.bibtex}</code></pre>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <dialog id={dialogId} class="figure-dialog" aria-label="DPO-Clin framework figure">
+    <form method="dialog" class="figure-close">
+      <button class="icon-button" aria-label="Close figure preview" autofocus><Icon name="close" /></button>
+    </form>
+    <img
+      data-full-image={publication.image.src}
+      width={publication.image.width}
+      height={publication.image.height}
+      alt={publication.imageAlt}
+      decoding="async"
+    />
+  </dialog>
+</article>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-open-figure]').forEach((button) => {
+    const dialog = document.getElementById(button.dataset.openFigure ?? '');
+    if (!(dialog instanceof HTMLDialogElement)) return;
+
+    button.addEventListener('click', () => {
+      const image = dialog.querySelector<HTMLImageElement>('[data-full-image]');
+      if (image?.dataset.fullImage && !image.hasAttribute('src')) {
+        image.src = image.dataset.fullImage;
+      }
+      dialog.showModal();
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-citation]').forEach((button) => {
+    const panel = button.closest('.citation-panel');
+    const citation = panel?.querySelector('code');
+    const status = panel?.querySelector('.copy-status');
+    if (!citation || !status) return;
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(citation.textContent ?? '');
+        status.textContent = 'Copied';
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(citation);
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = 'Selected. Copy with your keyboard.';
+      }
+    });
+  });
+</script>

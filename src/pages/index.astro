@@ -1,0 +1,210 @@
+---
+import '@fontsource-variable/newsreader/wght.css';
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/site.css';
+import Icon from '../components/Icon.astro';
+import InlineText from '../components/InlineText.astro';
+import PublicationCard from '../components/PublicationCard.astro';
+import avatar from '../assets/avatar.jpg';
+import { profile } from '../data/profile';
+import { news } from '../data/news';
+import { publications } from '../data/publications';
+import { education } from '../data/education';
+import { honors } from '../data/honors';
+
+const navigation = [
+  { id: 'about', label: 'About' },
+  { id: 'news', label: 'News' },
+  { id: 'publications', label: 'Publications' },
+  { id: 'education', label: 'Education' },
+  { id: 'honors', label: 'Honors' },
+];
+
+const academicProfiles = [
+  { name: 'Google Scholar', icon: 'scholar', url: profile.scholar },
+  { name: 'GitHub', icon: 'github', url: profile.github },
+  { name: 'ORCID', icon: 'orcid', url: profile.orcid },
+] as const;
+
+const monthAndYear = new Intl.DateTimeFormat('en', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const canonical = new URL('/', Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Yu-Xuan Luo, Biomedical Engineering undergraduate at HUST and incoming Ph.D. student at Tsinghua University. Research in medical AI and multimodal models." />
+    <meta name="color-scheme" content="light dark" />
+    <title>{profile.name} · Biomedical Engineering</title>
+    <link rel="canonical" href={canonical.href} />
+    <link rel="icon" type="image/jpeg" href={avatar.src} />
+    <script is:inline>
+      try {
+        const savedTheme = localStorage.getItem('homepage-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.dataset.theme = savedTheme;
+        } else if (matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch {
+        if (matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="page-wrap">
+      <div class="hero">
+        <img class="avatar" src={avatar.src} alt="Yu-Xuan Luo’s illustrated avatar" width={avatar.width} height={avatar.height} fetchpriority="high" />
+        <div class="hero-name">
+          <h1>{profile.name} <span class="chinese-name" lang="zh-Hans">{profile.chineseName}</span></h1>
+        </div>
+
+        <div class="hero-details">
+          <p class="discipline">{profile.discipline}</p>
+          <p class="appointment">{profile.appointment}</p>
+          <div class="hero-contact">
+            <a class="hero-email" href={`mailto:${profile.email}`}><Icon name="mail" />{profile.email}</a>
+            <p class="location"><Icon name="pin" />{profile.location}</p>
+            <ul class="hero-profiles" aria-label="Academic profiles">
+              {academicProfiles.map(({ name, icon, url }) => (
+                <li><a href={url}><Icon name={icon} />{name}</a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <button type="button" id="theme-toggle" class="icon-button theme-toggle" aria-label="Toggle dark theme" aria-pressed="false">
+          <Icon name="moon" class="theme-moon" />
+          <Icon name="sun" class="theme-sun" />
+        </button>
+      </div>
+
+      <nav class="navigation" aria-label="Page sections">
+        {navigation.map(({ id, label }) => (
+          <a href={`#${id}`} aria-current={id === 'about' ? 'location' : undefined}>{label}</a>
+        ))}
+      </nav>
+    </header>
+
+    <main id="main" class="page-wrap">
+      <section id="about" aria-labelledby="about-title">
+        <h2 id="about-title">About</h2>
+        <div class="about-text">
+          {profile.about.map((parts) => <p><InlineText parts={parts} /></p>)}
+        </div>
+      </section>
+
+      <section id="news" aria-labelledby="news-title">
+        <h2 id="news-title">Recent News</h2>
+        <ul class="ruled-list news-list">
+          {news.map(({ date, parts }) => (
+            <li class="ruled-row">
+              <time class="row-date" datetime={date}>{monthAndYear.format(new Date(`${date}-01T00:00:00Z`))}</time>
+              <p><InlineText parts={parts} /></p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="publications" aria-labelledby="publications-title">
+        <h2 id="publications-title">Publications</h2>
+        <p class="equal-note">* denotes equal contribution.</p>
+        <div class="publications">
+          {publications.map((publication) => <PublicationCard publication={publication} />)}
+        </div>
+      </section>
+
+      <section id="education" aria-labelledby="education-title">
+        <h2 id="education-title">Education</h2>
+        <ul class="ruled-list education-list">
+          {education.map((item) => (
+            <li class="ruled-row">
+              <span class="row-date">{item.period}</span>
+              <div>
+                <p><strong>{item.school}</strong><span class="school-location">, {item.location}</span></p>
+                <p class="degree">{item.program}{'advisor' in item && (
+                  <> (AIMS Lab, advised by Prof. <a href={item.advisor.url}>{item.advisor.name}</a>)</>
+                )}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="honors" aria-labelledby="honors-title">
+        <h2 id="honors-title">Selected Honors</h2>
+        <ul class="ruled-list honors-list">
+          {honors.map((item) => (
+            <li class="ruled-row">
+              <span class="row-date">{item.years}</span>
+              <p><strong>{item.award}</strong>, {item.organization}{'note' in item && <em class="honor-note"> ({item.note})</em>}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+
+    <footer class="page-wrap">
+      <p>© {profile.copyrightYear} {profile.name}</p>
+      <p>Wuhan · Beijing</p>
+    </footer>
+
+    <script>
+      const root = document.documentElement;
+      const themeToggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
+      const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+      let manuallySet = false;
+
+      const updateThemeButton = () => {
+        themeToggle?.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+      };
+
+      themeToggle?.addEventListener('click', () => {
+        const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        manuallySet = true;
+        root.dataset.theme = theme;
+        try {
+          localStorage.setItem('homepage-theme', theme);
+        } catch {
+          // The chosen theme still applies to the current page.
+        }
+        updateThemeButton();
+      });
+
+      systemTheme.addEventListener('change', () => {
+        if (manuallySet) return;
+        try {
+          if (localStorage.getItem('homepage-theme')) return;
+        } catch {
+          // Use the system theme if storage is unavailable.
+        }
+        root.dataset.theme = systemTheme.matches ? 'dark' : 'light';
+        updateThemeButton();
+      });
+
+      const navigation = [...document.querySelectorAll<HTMLAnchorElement>('.navigation a')];
+      const updateCurrentSection = () => {
+        const current = navigation.find((link) => link.hash === location.hash) ?? navigation[0];
+        navigation.forEach((link) => {
+          if (link === current) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      };
+
+      updateThemeButton();
+      updateCurrentSection();
+      window.addEventListener('hashchange', updateCurrentSection);
+    </script>
+  </body>
+</html>

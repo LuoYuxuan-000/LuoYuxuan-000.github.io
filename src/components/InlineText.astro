@@ -1,0 +1,11 @@
+---
+import type { TextPart } from '../data/profile';
+
+interface Props {
+  parts: readonly TextPart[];
+}
+const { parts } = Astro.props;
+---
+{parts.map((part) => typeof part === 'string' ? part : 'emphasis' in part
+  ? <strong>{part.emphasis}</strong>
+  : <a href={part.href} class:list={{ 'strong-link': part.strong }}>{part.label}</a>)}
