@@ -33,15 +33,15 @@ const monthAndYear = new Intl.DateTimeFormat('en', {
   timeZone: 'UTC',
 });
 const canonical = new URL('/', Astro.site);
-const title = `${profile.name} · Biomedical Engineering`;
-const description = 'Yu-Xuan Luo, Biomedical Engineering undergraduate at HUST and incoming Ph.D. student at Tsinghua University. Research in medical AI and multimodal models.';
+const title = `${profile.name} (${profile.chineseName}) · Biomedical Engineering`;
+const description = 'Yu-Xuan Luo (Yuxuan Luo, 罗宇轩) — Incoming Ph.D. student at Tsinghua University (AIMS Lab) and Biomedical Engineering undergraduate at HUST.';
 const avatarUrl = new URL(avatar.src, canonical).href;
 const avatarAlt = `${profile.name}’s illustrated avatar`;
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: profile.name,
-  alternateName: ['Yuxuan Luo', profile.chineseName],
+  alternateName: ['Yuxuan Luo', 'Luo Yuxuan', 'luoyuxuan', profile.chineseName],
   url: canonical.href,
   email: `mailto:${profile.email}`,
   image: avatarUrl,
